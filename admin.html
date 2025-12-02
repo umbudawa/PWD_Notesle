@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NotesApp — Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="grid-bg">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"></div>
+    <div class="brand-text">
+      <div class="brand-title">Admin Dashboard</div>
+      <div class="brand-sub">Notesle</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="secondary" onclick="loadDashboard()">🔄 Refresh</button>
+    <button class="danger" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h3>📊 Ringkasan</h3>
+    <div class="kpi">
+      <div class="kpi-card">
+        <div class="small muted">Total Users</div>
+        <div class="kpi-num" id="countUsers">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="small muted">Total Notes</div>
+        <div class="kpi-num" id="countNotes">0</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>👥 Users</h3>
+    <table class="table">
+      <thead><tr><th>Username</th><th>Email</th><th>Notes</th></tr></thead>
+      <tbody id="usersTable"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h3>📝 Latest Notes</h3>
+    <table class="table">
+      <thead><tr><th>Username</th><th>Title</th><th>Created</th></tr></thead>
+      <tbody id="notesTable"></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="admin.js" defer></script>
+</body>
+</html>
