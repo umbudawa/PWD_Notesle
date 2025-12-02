@@ -38,9 +38,12 @@
 }
 
 *{ box-sizing:border-box; }
+
 body{
-  margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  color:var(--text); background:var(--bg);
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color:var(--text);
+  background:var(--bg);
   min-height:100vh;
 }
 
@@ -51,10 +54,13 @@ body{
     linear-gradient(180deg, var(--bg), #030712 80%);
 }
 
+/* ================= TOPBAR ================= */
 .topbar{
   position:sticky; top:0; z-index:50;
   display:flex; align-items:center; justify-content:space-between;
-  padding:14px 18px; background:rgba(0,0,0,.25); backdrop-filter: blur(12px);
+  padding:14px 18px;
+  background:rgba(0,0,0,.25);
+  backdrop-filter: blur(12px);
   border-bottom:1px solid var(--line);
 }
 .brand{ display:flex; gap:12px; align-items:center; }
@@ -66,6 +72,18 @@ body{
 .brand-title{ font-weight:900; letter-spacing:.2px; font-size:18px; }
 .brand-sub{ font-size:12px; color:var(--muted); font-weight:600; }
 
+.searchbar{ flex:1; display:flex; justify-content:center; }
+.searchbar input{
+  width:min(520px, 70vw);
+  background: var(--card);
+  border:1px solid var(--line);
+  padding:10px 12px;
+  border-radius:999px;
+}
+
+.actions{ display:flex; gap:8px; }
+
+/* ================= BUTTONS ================= */
 button{
   border:none; cursor:pointer; font-weight:800;
   padding:10px 14px; border-radius:12px;
@@ -78,18 +96,20 @@ button:active{ transform: translateY(0); }
 button.secondary{
   background: transparent; color:var(--text);
   border:1px solid var(--line);
+  box-shadow:none;
 }
 button.danger{ background:var(--danger); }
 
 .iconbtn{
   padding:8px 10px; font-size:17px; border-radius:10px;
   background: var(--card);
-  border:1px solid var(--line); color:var(--text);
+  border:1px solid var(--line);
+  color:var(--text);
   box-shadow:none;
 }
-.iconbtn:hover{ background:var(--card-2); transform: translateY(-1px); }
-.iconbtn.danger{ background:transparent; color:#ffb4b4; border-color:rgba(239,68,68,.35); }
+.iconbtn:hover{ background:var(--card-2); }
 
+/* ================= INPUTS ================= */
 input, textarea{
   width:100%; padding:12px 12px;
   border-radius:12px; outline:none;
@@ -107,18 +127,28 @@ label{
   font-weight:800; display:block;
   margin:10px 0 6px;
 }
+.small{ font-size:13px; color:var(--muted); font-weight:600; }
+.muted{ color:var(--muted); }
+.hide{ display:none !important; }
 
+a{ color:#c7ddff; font-weight:800; text-decoration:none; }
+a:hover{ text-decoration:underline; }
+
+/* ================= CARD + CONTAINER ================= */
 .container{
   width:min(1100px, 94vw);
-  margin:18px auto; display:grid; gap:16px;
+  margin:18px auto;
+  display:grid; gap:16px;
 }
-
 .card{
-  background:var(--card); border:1px solid var(--line);
-  border-radius:var(--radius); padding:14px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px;
   box-shadow:var(--shadow);
 }
 
+/* ================= AUTH PAGE (LOGIN/REGISTER) ================= */
 .auth-shell{
   width:min(1050px, 94vw);
   margin:48px auto;
@@ -140,14 +170,7 @@ label{
   background:var(--card);
   border:1px solid var(--line);
   box-shadow:var(--shadow);
-
-  width:520px;
-  max-width:90%;
-  margin:0 auto;
-  justify-self:center;
-  align-self:center;
 }
-
 .hero-card h1{
   font-size:34px;
   line-height:1.2;
@@ -155,12 +178,25 @@ label{
   font-weight:900;
 }
 
-.small{ font-size:13px; color:var(--muted); font-weight:600; }
-
-.chips{
-  display:flex; flex-wrap:wrap;
-  gap:8px; margin-top:12px;
+.auth-card{
+  padding:22px;
+  border-radius:22px;
+  background:var(--card);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
 }
+.auth-card h2{ margin:0 0 8px; font-size:22px; }
+
+.feedback{
+  margin-top:8px;
+  font-size:13px;
+  font-weight:800;
+}
+.feedback.success{ color:#86efac; }
+.feedback.error{ color:#fca5a5; }
+
+/* chips di hero */
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .chip{
   padding:7px 10px; border-radius:999px;
   font-weight:800; font-size:12px;
@@ -171,47 +207,14 @@ label{
 .chip.yellow{ background:rgba(250,204,21,.15); border-color:rgba(250,204,21,.35); }
 .chip.blue{ background:rgba(96,165,250,.15); border-color:rgba(96,165,250,.35); }
 
-.auth-card{
-  padding:22px; border-radius:22px;
-  background:var(--card);
-  border:1px solid var(--line);
-  box-shadow:var(--shadow);
-}
-.auth-card h2{ margin:0 0 8px; font-size:22px; }
-.feedback{ margin-top:8px; font-size:13px; font-weight:800; }
-.feedback.success{ color:#86efac; }
-.feedback.error{ color:#fca5a5; }
-.hide{ display:none !important; }
+/* ================= DASHBOARD NOTES ================= */
+.row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 
-a{ color:#c7ddff; font-weight:800; text-decoration:none; }
-a:hover{ text-decoration:underline; }
-
-.searchbar{
-  flex:1; display:flex; justify-content:center;
-}
-.searchbar input{
-  width:min(520px, 70vw);
-  background: var(--card);
-  border:1px solid var(--line);
-  padding:10px 12px;
-  border-radius:999px;
-}
-
-.composer{
-  display:grid; gap:8px; padding:14px;
-}
-.composer textarea{
-  resize:vertical;
-  min-height:80px;
-}
-.row{
-  display:flex; gap:8px;
-  align-items:center; flex-wrap:wrap;
-}
+.composer{ display:grid; gap:8px; padding:14px; }
+.composer textarea{ resize:vertical; min-height:80px; }
 
 .badge{
-  display:inline-flex;
-  align-items:center; gap:6px;
+  display:inline-flex; align-items:center; gap:6px;
   padding:5px 9px; border-radius:999px;
   font-size:11px; font-weight:900;
   background:rgba(255,255,255,.06);
@@ -228,19 +231,28 @@ a:hover{ text-decoration:underline; }
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
+/* note card */
 .note{
-  position:relative;
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:12px;
-  min-height:120px;
-  box-shadow:var(--shadow);
-  transition:.18s ease;
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: var(--shadow);
+  transition: .18s ease;
+  cursor: pointer;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  min-height: 150px;
+  max-height: 220px;
+  overflow: hidden;
 }
 .note:hover{
-  transform:translateY(-2px);
-  border-color:rgba(255,255,255,.16);
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,.16);
 }
 
 .note.yellow{ background:rgba(250,204,21,.14); }
@@ -250,31 +262,49 @@ a:hover{ text-decoration:underline; }
 .note.purple{ background:rgba(167,139,250,.14); }
 
 .note-title{
-  font-weight:900;
-  font-size:15px;
-  margin-bottom:6px;
+  font-weight: 900;
+  font-size: 15px;
+  margin-bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.note-body{
-  font-size:14px;
-  white-space:pre-wrap;
-  color:var(--text);
+
+.note-body.preview{
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.45;
+  font-size: 14px;
 }
 
 .note-meta{
-  display:flex; gap:6px;
-  flex-wrap:wrap; margin-top:8px;
+  margin-top: auto;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
 }
 
 .note-actions{
-  margin-top:10px;
-  display:flex; gap:6px;
+  display:flex;
+  gap:6px;
   justify-content:flex-end;
+  margin-top: 6px;
+  flex-shrink: 0;
 }
 .note-actions button{
-  padding:7px 10px; font-size:12px;
-  border-radius:9px; box-shadow:none;
+  padding:7px 10px;
+  font-size:12px;
+  border-radius:9px;
+  box-shadow:none;
 }
 
+/* ================= MODALS ================= */
 .modal-backdrop{
   position:fixed; inset:0;
   background:rgba(0,0,0,.55);
@@ -288,50 +318,92 @@ a:hover{ text-decoration:underline; }
   align-items:center;
 }
 
-.table{
-  width:100%;
-  border-collapse:collapse;
-  margin-top:8px;
+/* view modal */
+.view-modal{
+  max-height: 80vh;
+  display:flex;
+  flex-direction:column;
+}
+.view-body{
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   font-size:14px;
-}
-.table th,.table td{
-  padding:8px;
-  border-bottom:1px solid var(--line);
-  text-align:left;
+  line-height:1.6;
+
+  max-height: 65vh;
+  overflow-y:auto;
+  padding-right:6px;
 }
 
-.kpi{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-  gap:10px;
-  margin-top:8px;
+/* ================= PROFILE BUTTON + MODAL ================= */
+.profile-btn{
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: none;
+  flex-shrink: 0;
 }
-.kpi-card{
-  background:var(--card-2);
-  border:1px solid var(--line);
-  padding:12px;
-  border-radius:14px;
-}
-.kpi-num{
-  font-size:28px;
-  font-weight:900;
-  margin-top:2px;
-}
-.muted{ color:var(--muted); }
-
-#noteBody{
-  position: relative;
-  z-index: 2;
-  pointer-events: auto !important;
-}
-#noteTitle{
-  position: relative;
-  z-index: 1;
+.profile-btn img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-#tabActive.active, #tabArchived.active, #tabTrash.active{
-  background: var(--primary);
-  color: white;
-  border-color: transparent;
+.profile-modal{
+  width: min(720px, 95vw);
 }
 
+.profile-wrap{
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.profile-left{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-avatar-large{
+  width: 160px;
+  height: 160px;
+  border-radius: 18px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+}
+
+#profilePhotoInput{
+  width: 100%;
+  font-size: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+  background: rgba(255,255,255,0.03);
+  color: var(--text);
+}
+
+.profile-right{
+  display: grid;
+  gap: 6px;
+}
+
+@media (max-width: 600px){
+  .profile-wrap{
+    grid-template-columns: 1fr;
+  }
+  .profile-avatar-large{
+    width: 120px;
+    height: 120px;
+  }
+}

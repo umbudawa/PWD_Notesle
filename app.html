@@ -14,6 +14,11 @@
     <div class="brand-text">
       <div class="brand-title">Notesle</div>
     </div>
+
+    <!-- tombol profil -->
+    <button id="profileBtn" class="profile-btn" title="Profil">
+      <img id="profileAvatar" src="assets/default-avatar.png" alt="avatar">
+    </button>
   </div>
 
   <div class="searchbar">
@@ -32,7 +37,7 @@
     <button class="secondary" id="tabArchived">🗂️ Arsip</button>
     <button class="secondary" id="tabTrash">🗑️ Sampah</button>
   </div>
-  
+
   <section class="composer card">
     <input id="noteTitle" placeholder="Judul..."/>
     <textarea id="noteBody" placeholder="Tulis catatan..." rows="3"></textarea>
@@ -51,6 +56,7 @@
   <section id="notesGrid" class="notes-grid"></section>
 </main>
 
+<!-- ============ MODAL EDIT ============ -->
 <div class="modal-backdrop hide" id="editModal">
   <div class="modal card">
     <div class="modal-title">
@@ -68,6 +74,69 @@
         <button class="secondary" type="button" onclick="tutupModal('editModal')">Batal</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ============ MODAL VIEW (FULL NOTE) ============ -->
+<div class="modal-backdrop hide" id="viewModal">
+  <div class="modal card view-modal">
+    <div class="modal-title">
+      <h3 id="viewNoteTitle">Detail Catatan</h3>
+      <button class="iconbtn" data-close-view>✕</button>
+    </div>
+
+    <div class="small muted" id="viewNoteMeta" style="margin:6px 0 10px;"></div>
+
+    <div class="view-body" id="viewNoteBody"></div>
+
+    <div class="row" style="justify-content:flex-end; margin-top:12px;">
+      <button class="secondary" type="button" data-close-view>Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL PROFIL (CUMA SEKALI) ============ -->
+<div class="modal-backdrop hide" id="profileModal">
+  <div class="modal card profile-modal">
+    <div class="modal-title">
+      <h3>Profil Saya</h3>
+      <button class="iconbtn" data-close-profile>✕</button>
+    </div>
+
+    <div class="profile-wrap">
+      <div class="profile-left">
+        <img id="profileAvatarLarge" class="profile-avatar-large"
+             src="assets/default-avatar.png" alt="avatar">
+
+        <label class="small muted" style="margin-top:8px;">Foto Profil</label>
+        <input type="file" id="profilePhotoInput" accept="image/*">
+
+        <button id="removePhotoBtn" class="danger" type="button">
+          Hapus Foto Profil
+        </button>
+      </div>
+
+      <form id="profileForm" class="profile-right">
+        <label>Username</label>
+        <input id="profileUsername" required>
+
+        <label>Email</label>
+        <input id="profileEmail" type="email" required>
+
+        <label>Password Baru (opsional)</label>
+        <input id="profilePassword" type="password" placeholder="Kosongkan jika tidak diubah">
+
+        <label>Konfirmasi Password Baru</label>
+        <input id="profilePassword2" type="password" placeholder="Ulangi password baru">
+
+        <div class="row" style="justify-content:flex-end;margin-top:10px;">
+          <button type="submit">Simpan Perubahan</button>
+          <button type="button" class="secondary" data-close-profile>Batal</button>
+        </div>
+
+        <div id="profileFeedback" class="feedback hide"></div>
+      </form>
+    </div>
   </div>
 </div>
 

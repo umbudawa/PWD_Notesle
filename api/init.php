@@ -2,7 +2,7 @@
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
   http_response_code(200);
@@ -65,6 +65,7 @@ function get_json_body(){
 function auth_user($require=true){
   global $pdo;
   $token = get_bearer_token();
+
   if(!$token){
     if($require) respond_json(['error'=>'Unauthorized'], 401);
     return null;
@@ -76,6 +77,7 @@ function auth_user($require=true){
   $st = $pdo->prepare($sql);
   $st->execute([':token'=>$token]);
   $row = $st->fetch();
+
   if(!$row){
     if($require) respond_json(['error'=>'Invalid token'], 401);
     return null;
