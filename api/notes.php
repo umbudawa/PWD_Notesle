@@ -2,7 +2,6 @@
 require_once __DIR__.'/init.php';
 $user = auth_user(true);
 
-// auto purge notes trashed > 7 hari (global)
 $pdo->exec("DELETE FROM notes 
             WHERE status='trashed' 
             AND trashed_at IS NOT NULL 
@@ -10,7 +9,6 @@ $pdo->exec("DELETE FROM notes
 
 $method = $_SERVER['REQUEST_METHOD'];
 
-// Siasati PATCH via POST _method
 if ($method === 'POST' && isset($_POST['_method'])) {
     $method = strtoupper($_POST['_method']);
 }
@@ -32,12 +30,11 @@ if($method === 'GET'){
 
 if($method === 'POST' && !$action){
 
-  // support JSON dan FormData
   $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
   if (stripos($contentType, 'application/json') !== false) {
       $in = get_json_body();
   } else {
-      $in = $_POST; // FormData masuk sini
+      $in = $_POST;
   }
 
   $title = trim($in['title'] ?? '');
@@ -45,18 +42,21 @@ if($method === 'POST' && !$action){
   $lat   = $in['lat'] ?? null;
   $lng   = $in['lng'] ?? null;
   $color = $in['color'] ?? null;
+  $location_name = $in['location_name'] ?? null;
 
   if(!$title || !$body) respond_json(['error'=>'Data tidak lengkap'],400);
 
-  $st=$pdo->prepare("INSERT INTO notes(user_id,title,body,lat,lng,color,status) 
-                     VALUES(:u,:t,:b,:lat,:lng,:c,'active')");
+  $st=$pdo->prepare("INSERT INTO notes(user_id,title,body,lat,lng,color,location_name,status) 
+                      VALUES(:u,:t,:b,:lat,:lng,:c,:loc,'active')");
+                      
   $st->execute([
     ':u'=>$user['id'],
     ':t'=>$title,
     ':b'=>$body,
     ':lat'=>$lat ?: null,
     ':lng'=>$lng ?: null,
-    ':c'=>$color ?: null
+    ':c'=>$color ?: null,
+    ':loc'=>$location_name ?: null,
   ]);
 
   respond_json(['message'=>'Note dibuat']);

@@ -1,20 +1,15 @@
 // ======================= AUTH =======================
 const token = localStorage.getItem("notes_token");
 
-// app.html memang hanya boleh diakses kalau login.
-// Tapi biar aman (nggak error di console), kita handle juga kondisi token kosong.
 if (!token) {
-  // tetap tampil default avatar, lalu redirect.
   location.href = "index.html";
 }
 
 // ======================= STATE =======================
-let currentTab = "active"; // active | archived | trashed
+let currentTab = "active";
 let notes = [];
 let gps = { lat: null, lng: null };
 let autosaveTimer = null;
-
-const DEFAULT_AVATAR = "assets/default-avatar.png";
 
 // ======================= API FETCH =======================
 async function apiFetch(path, opts = {}) {
@@ -72,7 +67,7 @@ const viewCloseBtns = document.querySelectorAll("[data-close-view]");
 const profileBtn = document.getElementById("profileBtn");
 const profileModal = document.getElementById("profileModal");
 const profileCloseBtns = document.querySelectorAll("[data-close-profile]");
-
+const DEFAULT_AVATAR = "assets/avatar.jpeg";
 const profileAvatar = document.getElementById("profileAvatar");
 const profileAvatarLarge = document.getElementById("profileAvatarLarge");
 const profilePhotoInput = document.getElementById("profilePhotoInput");
@@ -84,15 +79,13 @@ const profilePassword = document.getElementById("profilePassword");
 const profilePassword2 = document.getElementById("profilePassword2");
 const profileFeedback = document.getElementById("profileFeedback");
 
-// pastiin fallback kalau gambar gagal load
 function setAvatar(src) {
   const finalSrc = src || DEFAULT_AVATAR;
   if (profileAvatar) profileAvatar.src = finalSrc;
   if (profileAvatarLarge) profileAvatarLarge.src = finalSrc;
 
-  // fallback kalau file nggak ketemu
-  profileAvatar?.addEventListener("error", () => profileAvatar.src = DEFAULT_AVATAR, { once:true });
-  profileAvatarLarge?.addEventListener("error", () => profileAvatarLarge.src = DEFAULT_AVATAR, { once:true });
+  profileAvatar?.addEventListener("error", () => (profileAvatar.src = DEFAULT_AVATAR), { once: true });
+  profileAvatarLarge?.addEventListener("error", () => (profileAvatarLarge.src = DEFAULT_AVATAR), { once: true });
 }
 
 // ======================= UTIL =======================
@@ -100,63 +93,62 @@ const colors = ["yellow", "green", "blue", "pink", "purple"];
 const pickColor = () => colors[Math.floor(Math.random() * colors.length)];
 
 function escapeHtml(s = "") {
-  return s.replace(/[&<>"']/g, (m) =>
-    ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])
-  );
+  return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
 
 // ======================= RENDER NOTES =======================
 function render(list) {
   if (!list.length) {
     grid.innerHTML = `<div class="small muted">${
-      currentTab === "archived" ? "Belum ada catatan yang diarsipkan."
-      : currentTab === "trashed" ? "Belum ada catatan di sampah."
-      : "Belum ada catatan."
+      currentTab === "archived"
+        ? "Belum ada catatan yang diarsipkan."
+        : currentTab === "trashed"
+        ? "Belum ada catatan di sampah."
+        : "Belum ada catatan."
     }</div>`;
     return;
   }
 
-  grid.innerHTML = list.map((n) => {
-    const metaTrash = n.trashed_at
-      ? `<span class="small muted">Hapus pada: ${n.trashed_at} (auto hilang 7 hari)</span>`
-      : "";
+  grid.innerHTML = list
+    .map((n) => {
+      const metaTrash = n.trashed_at ? `<span class="small muted">Hapus pada: ${n.trashed_at} (auto hilang 7 hari)</span>` : "";
 
-    let actions = "";
-    if (currentTab === "active") {
-      actions = `
+      let actions = "";
+      if (currentTab === "active") {
+        actions = `
         <button class="secondary" data-action="edit" data-id="${n.id}">Edit</button>
         <button class="secondary" data-action="archive" data-id="${n.id}">Arsipkan</button>
         <button class="danger" data-action="delete" data-id="${n.id}">Hapus</button>
       `;
-    } else if (currentTab === "archived") {
-      actions = `
+      } else if (currentTab === "archived") {
+        actions = `
         <button class="secondary" data-action="unarchive" data-id="${n.id}">Kembalikan</button>
         <button class="danger" data-action="delete" data-id="${n.id}">Hapus</button>
       `;
-    } else {
-      actions = `
+      } else {
+        actions = `
         <button class="secondary" data-action="restore" data-id="${n.id}">Restore</button>
         <button class="danger" data-action="purge" data-id="${n.id}">Hapus Permanen</button>
       `;
-    }
+      }
 
-    return `
+      return `
       <article class="note ${n.color || ""}" data-id="${n.id}">
         <div class="note-title">${escapeHtml(n.title)}</div>
         <div class="note-body preview">${escapeHtml(n.body)}</div>
 
         <div class="note-meta">
-          ${n.lat && n.lng
-            ? `<span class="badge green">📍 ${Number(n.lat).toFixed(3)}, ${Number(n.lng).toFixed(3)}</span>`
-            : ""}
+          ${n.location_name ? `<span class="badge green">📍 ${escapeHtml(n.location_name)}</span>` : ""}
           <span class="small muted">${n.created_at || ""}</span>
           ${metaTrash}
         </div>
 
+
         <div class="note-actions">${actions}</div>
       </article>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
 // ======================= LOAD NOTES =======================
@@ -169,7 +161,7 @@ loadNotes();
 
 // ======================= TAB UI =======================
 function setActiveTab(btnId) {
-  ["tabActive","tabArchived","tabTrash"].forEach((id) => {
+  ["tabActive", "tabArchived", "tabTrash"].forEach((id) => {
     document.getElementById(id).classList.remove("active");
   });
   document.getElementById(btnId).classList.add("active");
@@ -178,13 +170,19 @@ function applyTabUI() {
   composer.style.display = currentTab === "active" ? "grid" : "none";
 }
 document.getElementById("tabActive").addEventListener("click", () => {
-  currentTab = "active"; setActiveTab("tabActive"); loadNotes();
+  currentTab = "active";
+  setActiveTab("tabActive");
+  loadNotes();
 });
 document.getElementById("tabArchived").addEventListener("click", () => {
-  currentTab = "archived"; setActiveTab("tabArchived"); loadNotes();
+  currentTab = "archived";
+  setActiveTab("tabArchived");
+  loadNotes();
 });
 document.getElementById("tabTrash").addEventListener("click", () => {
-  currentTab = "trashed"; setActiveTab("tabTrash"); loadNotes();
+  currentTab = "trashed";
+  setActiveTab("tabTrash");
+  loadNotes();
 });
 setActiveTab("tabActive");
 
@@ -199,6 +197,7 @@ addBtn.addEventListener("click", async () => {
   fd.append("body", body);
   fd.append("lat", gps.lat ?? "");
   fd.append("lng", gps.lng ?? "");
+  fd.append("location_name", gps.location_name ?? "");
   fd.append("color", pickColor());
 
   const res = await fetch("api/notes.php", {
@@ -214,7 +213,7 @@ addBtn.addEventListener("click", async () => {
   bodyEl.value = "";
   localStorage.removeItem("draft_title");
   localStorage.removeItem("draft_body");
-  gps = { lat:null, lng:null };
+  gps = { lat: null, lng: null };
   gpsBadge.style.display = "none";
 
   currentTab = "active";
@@ -223,37 +222,78 @@ addBtn.addEventListener("click", async () => {
 });
 
 // ======================= AUTOSAVE DRAFT =======================
+// ===== STATE =====
+let autosaveEnabled = true;
+
+// ===== ELEMENT =====
+const autosaveBadge = document.getElementById("autosaveBadge");
+
+// ===== TOGGLE FUNCTION =====
+autosaveBadge.addEventListener("click", () => {
+  autosaveEnabled = !autosaveEnabled;
+  autosaveBadge.textContent = autosaveEnabled ? "Autosave aktif" : "Autosave mati";
+  if (autosaveEnabled) {
+    autosaveBadge.classList.remove("inactive");
+  } else {
+    autosaveBadge.classList.add("inactive");
+  }
+});
+
+// ===== AUTOSAVE FUNCTION =====
 function autosaveDraft() {
+  if (!autosaveEnabled) return;
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(() => {
     localStorage.setItem("draft_title", titleEl.value);
     localStorage.setItem("draft_body", bodyEl.value);
   }, 250);
 }
+
+// ===== LISTENERS =====
 titleEl.addEventListener("input", autosaveDraft);
 bodyEl.addEventListener("input", autosaveDraft);
+
+// ===== LOAD DRAFT =====
 titleEl.value = localStorage.getItem("draft_title") || "";
 bodyEl.value = localStorage.getItem("draft_body") || "";
 
 // ======================= SEARCH =======================
 searchInput.addEventListener("input", () => {
   const q = searchInput.value.toLowerCase();
-  render(notes.filter(n =>
-    n.title.toLowerCase().includes(q) ||
-    n.body.toLowerCase().includes(q)
-  ));
+  render(notes.filter((n) => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q)));
 });
 
 // ======================= GPS =======================
 gpsBtn.addEventListener("click", () => {
   if (!navigator.geolocation) return alert("Browser tidak support GPS");
+
+  gpsBtn.disabled = true;
+  gpsBtn.textContent = "Mengambil lokasi...";
+
   navigator.geolocation.getCurrentPosition(
-    (pos) => {
+    async (pos) => {
       gps.lat = pos.coords.latitude;
       gps.lng = pos.coords.longitude;
+
+      try {
+        const r = await fetch(`api/reverse_geocode.php?lat=${gps.lat}&lon=${gps.lng}`);
+        const d = await r.json();
+        gps.location_name = d.display_name || "Lokasi tidak dikenal";
+      } catch {
+        gps.location_name = "Lokasi tidak dikenal";
+      }
+
+      gpsBadge.textContent = `📍 ${gps.location_name}`;
       gpsBadge.style.display = "inline-flex";
+
+      gpsBtn.disabled = false;
+      gpsBtn.textContent = "Ambil Lokasi";
     },
-    () => alert("Gagal ambil lokasi")
+    () => {
+      alert("Gagal ambil lokasi");
+      gpsBtn.disabled = false;
+      gpsBtn.textContent = "Ambil Lokasi";
+    }
   );
 });
 
@@ -295,7 +335,7 @@ document.getElementById("editForm").addEventListener("submit", async (e) => {
 
 // ======================= VIEW NOTE =======================
 function openView(id) {
-  const n = notes.find(x => String(x.id) === String(id));
+  const n = notes.find((x) => String(x.id) === String(id));
   if (!n) return;
 
   viewTitle.textContent = n.title;
@@ -308,9 +348,13 @@ function openView(id) {
 
   viewModal.classList.remove("hide");
 }
-function closeView() { viewModal.classList.add("hide"); }
-viewCloseBtns.forEach(btn => btn.addEventListener("click", closeView));
-viewModal.addEventListener("click", (e) => { if (e.target === viewModal) closeView(); });
+function closeView() {
+  viewModal.classList.add("hide");
+}
+viewCloseBtns.forEach((btn) => btn.addEventListener("click", closeView));
+viewModal.addEventListener("click", (e) => {
+  if (e.target === viewModal) closeView();
+});
 
 // ======================= GRID CLICK (delegation) =======================
 grid.addEventListener("click", (e) => {
@@ -320,15 +364,15 @@ grid.addEventListener("click", (e) => {
   if (actionBtn) {
     const id = actionBtn.dataset.id;
     const action = actionBtn.dataset.action;
-    const n = notes.find(x => String(x.id) === String(id));
+    const n = notes.find((x) => String(x.id) === String(id));
     if (!n) return;
 
-    if (action==="edit") openEdit(n.id, n.title, n.body);
-    if (action==="archive") archiveNote(n.id);
-    if (action==="unarchive") unarchiveNote(n.id);
-    if (action==="delete") deleteNote(n.id);
-    if (action==="restore") restoreNote(n.id);
-    if (action==="purge") purgeNote(n.id);
+    if (action === "edit") openEdit(n.id, n.title, n.body);
+    if (action === "archive") archiveNote(n.id);
+    if (action === "unarchive") unarchiveNote(n.id);
+    if (action === "delete") deleteNote(n.id);
+    if (action === "restore") restoreNote(n.id);
+    if (action === "purge") purgeNote(n.id);
     return;
   }
 
@@ -351,31 +395,30 @@ async function deleteNote(id) {
   loadNotes();
 }
 async function archiveNote(id) {
-  await apiFetch(`api/notes.php?id=${id}&action=archive`, { method:"PATCH" });
+  await apiFetch(`api/notes.php?id=${id}&action=archive`, { method: "PATCH" });
   loadNotes();
 }
 async function unarchiveNote(id) {
-  await apiFetch(`api/notes.php?id=${id}&action=unarchive`, { method:"PATCH" });
+  await apiFetch(`api/notes.php?id=${id}&action=unarchive`, { method: "PATCH" });
   loadNotes();
 }
 async function restoreNote(id) {
-  await apiFetch(`api/notes.php?id=${id}&action=restore`, { method:"PATCH" });
+  await apiFetch(`api/notes.php?id=${id}&action=restore`, { method: "PATCH" });
   loadNotes();
 }
 async function purgeNote(id) {
   if (!confirm("Hapus permanen? Catatan tidak bisa kembali.")) return;
-  await apiFetch(`api/notes.php?id=${id}&action=purge`, { method:"PATCH" });
+  await apiFetch(`api/notes.php?id=${id}&action=purge`, { method: "PATCH" });
   loadNotes();
 }
 
 // ======================= PROFIL =======================
-// buka modal
 profileBtn.addEventListener("click", () => profileModal.classList.remove("hide"));
-// tutup modal
-profileCloseBtns.forEach(btn => btn.addEventListener("click", () => profileModal.classList.add("hide")));
-profileModal.addEventListener("click", (e) => { if (e.target === profileModal) profileModal.classList.add("hide"); });
+profileCloseBtns.forEach((btn) => btn.addEventListener("click", () => profileModal.classList.add("hide")));
+profileModal.addEventListener("click", (e) => {
+  if (e.target === profileModal) profileModal.classList.add("hide");
+});
 
-// preview foto sebelum upload
 profilePhotoInput.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -383,19 +426,13 @@ profilePhotoInput.addEventListener("change", (e) => {
   setAvatar(url);
 });
 
-// helper: benarkan path avatar dari backend
 function normalizeAvatarUrl(url) {
-  if (!url) return null;
+  if (!url) return DEFAULT_AVATAR;
   if (url.startsWith("http") || url.startsWith("/")) return url;
 
-  // kalau backend kasih "uploads/xxx.png"
-  // kita ubah supaya benar dari app.html:
-  return url.startsWith("uploads/")
-    ? "../" + url
-    : url;
+  return url.startsWith("uploads/") ? "../" + url : url;
 }
 
-// load profile
 async function loadProfile() {
   try {
     const p = await apiFetch("api/profile.php");
@@ -403,7 +440,8 @@ async function loadProfile() {
     profileEmail.value = p.email || "";
 
     const avatar = normalizeAvatarUrl(p.avatar_url);
-    setAvatar(avatar);
+    console.log("Avatar final:", avatar || DEFAULT_AVATAR);
+    setAvatar(avatar || DEFAULT_AVATAR);
   } catch (e) {
     setAvatar(DEFAULT_AVATAR);
     console.warn("Profile belum tersedia / token invalid.");
@@ -411,7 +449,6 @@ async function loadProfile() {
 }
 loadProfile();
 
-// submit update profile
 profileForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   profileFeedback.classList.add("hide");
@@ -435,7 +472,7 @@ profileForm.addEventListener("submit", async (e) => {
     const res = await fetch("api/profile.php", {
       method: "POST",
       headers: { Authorization: "Bearer " + token },
-      body: fd
+      body: fd,
     });
 
     const data = await res.json().catch(() => ({}));
@@ -454,7 +491,6 @@ profileForm.addEventListener("submit", async (e) => {
   }
 });
 
-// hapus foto profil
 removePhotoBtn.addEventListener("click", async () => {
   if (!confirm("Hapus foto profil?")) return;
 

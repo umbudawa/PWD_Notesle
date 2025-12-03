@@ -6,14 +6,8 @@ $uid  = $user['id'];
 $method = $_SERVER['REQUEST_METHOD'];
 $action = $_GET['action'] ?? null;
 
-/**
- * Hitung base path project.
- * Contoh:
- *  SCRIPT_NAME = /proyek_notes/api/profile.php
- *  base = /proyek_notes
- */
-$base = dirname($_SERVER['SCRIPT_NAME']); // /proyek_notes/api
-$base = str_replace('/api', '', $base);   // /proyek_notes
+$base = dirname($_SERVER['SCRIPT_NAME']);
+$base = str_replace('/api', '', $base);
 
 /* ================== GET PROFILE ================== */
 if ($method === 'GET') {
@@ -23,7 +17,6 @@ if ($method === 'GET') {
 
   if (!$u) respond_json(['error' => 'User tidak ditemukan'], 404);
 
-  // avatar_url harus sesuai base project
   $u['avatar_url'] = $u['photo'] ? $base . "/uploads/" . $u['photo'] : null;
 
   respond_json($u);
@@ -32,18 +25,15 @@ if ($method === 'GET') {
 /* ================== REMOVE AVATAR ================== */
 if ($method === 'POST' && $action === 'remove_photo') {
 
-  // ambil foto lama
-  $st = $pdo->prepare("SELECT photo FROM users WHERE id=:id");
+   $st = $pdo->prepare("SELECT photo FROM users WHERE id=:id");
   $st->execute([':id' => $uid]);
   $oldPhoto = $st->fetchColumn();
 
-  // hapus file lama kalau ada
   if ($oldPhoto) {
     $filePath = __DIR__ . "/../uploads/" . $oldPhoto;
     if (is_file($filePath)) @unlink($filePath);
   }
 
-  // set NULL di DB
   $pdo->prepare("UPDATE users SET photo=NULL WHERE id=:id")
       ->execute([':id' => $uid]);
 
@@ -68,14 +58,12 @@ if ($method === 'POST' && !$action) {
     respond_json(['error' => 'Format email tidak valid'], 400);
   }
 
-  // ambil foto lama (buat dipakai kalau user tidak upload baru)
   $stOld = $pdo->prepare("SELECT photo FROM users WHERE id=:id");
   $stOld->execute([':id' => $uid]);
   $oldPhoto = $stOld->fetchColumn();
 
   $newPhotoName = null;
 
-  // ===== Upload avatar baru jika ada =====
   if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
     $tmp  = $_FILES['avatar']['tmp_name'];
     $orig = $_FILES['avatar']['name'];
@@ -87,7 +75,6 @@ if ($method === 'POST' && !$action) {
       respond_json(['error' => 'Format foto harus jpg/png/webp'], 400);
     }
 
-    // bikin nama file unik
     $newPhotoName = "user{$uid}_" . time() . "." . $ext;
 
     $uploadDir = __DIR__ . "/../uploads";
@@ -98,14 +85,12 @@ if ($method === 'POST' && !$action) {
       respond_json(['error' => 'Gagal menyimpan file foto'], 500);
     }
 
-    // hapus foto lama setelah upload baru sukses
     if ($oldPhoto) {
       $oldPath = $uploadDir . "/" . $oldPhoto;
       if (is_file($oldPath)) @unlink($oldPath);
     }
   }
 
-  // ===== Build update fields =====
   $fields = [
     "username" => $username,
     "email"    => $email,
@@ -119,7 +104,6 @@ if ($method === 'POST' && !$action) {
     $fields["password_hash"] = password_hash($password, PASSWORD_DEFAULT);
   }
 
-  // susun SET query dinamis
   $setParts = [];
   $params = [":id" => $uid];
 
@@ -132,7 +116,6 @@ if ($method === 'POST' && !$action) {
   $st = $pdo->prepare($sql);
   $st->execute($params);
 
-  // kalau user tidak upload baru, tetap pakai foto lama
   $currentPhoto = $newPhotoName ?: $oldPhoto;
 
   respond_json([
